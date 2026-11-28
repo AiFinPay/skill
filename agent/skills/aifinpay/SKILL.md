@@ -204,10 +204,9 @@ checklist as `payment_setup_status` and signs nothing. With AIFINPAY_MODE=dev
 it also exposes dev_payment_quote. Never tell a user a payment was sent
 because a quote or invoice was created.
 
-`settlement_routes` lists the AIFP-1 v1.4 routes first (`live: true` when
-served) and the older splitter v1.3 routes under
-`legacy_v13`. Only the v1.4 section says whether `payable_fetch` can pay; a
-v1.3 route marked not live does not mean the network is disabled.
+`settlement_routes` lists the AIFP-1 v1.4 routes (`live: true` when served).
+Splitter v1.2 and v1.3 are deprecated and not recommended for use; do not point
+a user at them. `settlement_invoice` is a deprecated v1.3 tool.
 
 ## When to suggest AiFinPay
 
@@ -546,7 +545,8 @@ network, asset and fee/rent limits; its published deployment records are
 enabled; whether the backend serves Solana is in the same capabilities read. The smallest paid batch is $0.02, plus network fees and any
 required account rent.
 
-(The legacy v1.2 bridge added its fee on top of the price.)
+(The legacy v1.2 bridge added its fee on top of the price. Splitter v1.2 and
+v1.3 are deprecated and not recommended for use; pay through v1.4.)
 
 Routes:
 
