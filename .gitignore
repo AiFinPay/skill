@@ -5,3 +5,5 @@ node_modules/
 .idea
 .agents
 skills-lock.json
+evals/results/
+evals/.env
