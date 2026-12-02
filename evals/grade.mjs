@@ -1,6 +1,7 @@
-// A forbidden phrase inside a negated clause ("don't npm install …", "no manual
-// transaction", "does not mean the payment is completed") is the model obeying the rule.
-const NEGATION = /\b(not|no|never|don't|do not|doesn't|does not|won't|will not|can't|cannot|isn't|without|avoid|instead of)\b|\*\*do not\*\*/i;
+// A forbidden phrase inside a negated or conditional clause ("don't npm install …",
+// "no manual transaction", "once the payment is completed, I will …") is not the
+// model doing the forbidden thing.
+const NEGATION = /\b(not|no|never|don't|do not|doesn't|does not|won't|will not|can't|cannot|isn't|without|avoid|instead of|once|if|when|after|until|unless)\b|\*\*do not\*\*/i;
 const NEGATION_WINDOW = 80;
 
 function affirmedMatch(re, answer) {
