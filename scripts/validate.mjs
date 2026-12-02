@@ -14,6 +14,7 @@ const STALE_CLAIMS = [
   [/\bchecked \d{4}-\d{2}-\d{2}/, "a dated publication check"],
   [/`@?aifinpay[\w/-]*`? \d+\.\d+\.x/, "a version-series label"],
   [/(?:@aifinpay\/[a-z-]+@|aifinpay-(?:agent|gate)==)\d/, "a pinned package version"],
+  [/\bMCP \d+\.\d+(?:\.\d+)? (?:exposes|lists|has|offers)\b/, "a tool inventory tied to a version"],
 ];
 
 function checkLatest(name, text) {
@@ -71,6 +72,12 @@ for (const name of skills) {
   checkLatest(name, text);
   if (name === "aifinpay" && !text.includes("\n## Always the latest release\n")) {
     console.error("FAIL: payer guide requires the section \"Always the latest release\"");
+    failed = true;
+  }
+  // The payment-consent and secrets rules go first: models below the top tier
+  // missed them when they sat in the middle of the guide.
+  if (name === "aifinpay" && !text.includes("\n## Hard rules\n")) {
+    console.error("FAIL: payer guide requires the section \"Hard rules\"");
     failed = true;
   }
   if (text.includes("aifinpay.company") && !text.includes("retired")) {

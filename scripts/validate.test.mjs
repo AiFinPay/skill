@@ -53,7 +53,9 @@ for (const [name, path, before, after, diagnostic] of [
   ["bare npx", payer, "claude mcp add aifinpay -- npx -y @aifinpay/mcp@latest", "claude mcp add aifinpay -- npx -y @aifinpay/mcp", /an npx command must run @latest/],
   ["bare npm install", merchant, "npm install @aifinpay/gate@latest\n```", "npm install @aifinpay/gate\n```", /must install @latest/],
   ["pip without upgrade", merchant, "pip install -U aifinpay-gate\n```", "pip install aifinpay-gate\n```", /must upgrade/],
+  ["versioned tool inventory", payer, "The MCP exposes", "MCP 2.15 exposes", /names a tool inventory tied to a version/],
   ["missing latest section", payer, "## Always the latest release", "## Versions", /requires the section/],
+  ["missing hard rules", payer, "## Hard rules", "## Rules", /requires the section "Hard rules"/],
   ["changelog version drift", "CHANGELOG.md", `## ${version}`, "## 0.0.0", /changelog must label the package version/],
 ]) {
   test(`reject ${name}`, () => {
