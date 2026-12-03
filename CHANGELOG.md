@@ -1,3 +1,36 @@
+## 2.16.0 — setup, licensing, Claude agents and AIFP-1 protocol skills
+
+- Four more skills, each opening with hard rules:
+  - `aifinpay-setup`: install per side and surface (Claude Code, Claude
+    Desktop, Cursor, Windsurf, Cline, Continue; Node; Python; the gate),
+    verify with `payment_setup_status`, optional env that only narrows,
+    sandbox egress hosts, update, turn off and remove without touching the
+    wallet. The hosted MCP endpoint is not a place to pay from.
+  - `aifinpay-licensing`: the content licence bound into quote and receipt —
+    `content_license` in the 402, `license_sha256` in the quote, the `lic`
+    receipt claim, `AIFP-License` on unlocked responses, `license` in a
+    `payable_fetch` result — and what the AiFinPay Standard Content Licence
+    allows (request-bound use, short quotes, 30-day cache, 12-month result
+    use) and forbids by default (training, permanent indexes, full copies,
+    republication). No licence is not permission. Merchant side: accept the
+    Standard Licence or own text; every change is an immutable revision.
+  - `aifinpay-claude-agents-usage`: Claude Code scopes and `.mcp.json` with
+    a `${VAR}` passphrase, an `ask` rule for `mcp__aifinpay__payable_fetch`,
+    an audit hook, a purchasing subagent; Claude Desktop; claude.ai; the
+    Claude Agent SDK in TypeScript and Python with read-only tools in
+    `allowedTools` and payments decided in `canUseTool`, and the
+    bypass/dontAsk pitfalls.
+  - `aifinpay-aifp-payment-protocol`: AIFP-1 end to end — discovery, the 402
+    fields, quote, v1.4 settlement, pay and idempotency, the receipt JWT,
+    local verification and metering, scopes and weights, refusals, AIFP-1
+    versus x402 and AIFP-2, and pointers for gate implementers. Explains;
+    never pays by hand.
+- `npm test` checks that skill names are lowercase-hyphenated (at most 64
+  characters), descriptions are at most 1024 characters, every guide but the
+  merchant guide has "Hard rules", and `plugin.json` lists every skill.
+  Eight more eval scenarios.
+- The payer guide points to the four new skills.
+
 ## 2.15.0 — agent wallet skill
 
 - New skill `aifinpay-wallet` (`agent/skills/aifinpay-wallet/SKILL.md`):

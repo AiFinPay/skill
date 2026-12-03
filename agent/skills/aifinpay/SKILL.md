@@ -6,7 +6,7 @@ description: Pay for x402-gated APIs and sites as an agent (AIFP-1 on an owner-s
   wallet, payment history, prepaid quotas and Agent Passport records through
   the AiFinPay MCP server or SDK.
 license: MIT
-version: 2.15.0
+version: 2.16.0
 author: AiFinPay Support
 metadata:
   hermes:
@@ -41,6 +41,11 @@ metadata:
 > Creating, funding, backing up, moving or recovering the agent's wallet in
 > depth is the `aifinpay-wallet` skill. Where it is not installed, the wallet
 > sections below are enough to reach a first payment safely.
+>
+> Related skills, where installed: `aifinpay-setup` (install on any client),
+> `aifinpay-claude-agents-usage` (Claude Code / Agent SDK approvals),
+> `aifinpay-licensing` (what bought content may be used for) and
+> `aifinpay-aifp-payment-protocol` (how AIFP-1 works).
 
 **Stripe for AI agents.** An agent pays for an HTTP 402 resource from its own
 wallet, within limits its owner sets, and gets a receipt that unlocks a batch of

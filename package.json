@@ -1,7 +1,7 @@
 {
   "name": "@aifinpay/skill",
-  "version": "2.15.0",
-  "description": "AiFinPay agent skills: pay for x402-gated APIs as an agent (aifinpay), create and back up the agent wallet (aifinpay-wallet) and charge agents for your API as a merchant (aifinpay-merchant).",
+  "version": "2.16.0",
+  "description": "AiFinPay agent skills: pay for x402-gated APIs as an agent (aifinpay), create and back up the agent wallet (aifinpay-wallet), charge agents for your API as a merchant (aifinpay-merchant), plus setup, content licensing, Claude agent usage and the AIFP-1 protocol.",
   "type": "module",
   "files": [
     "agent",
@@ -31,7 +31,9 @@
     "paywall",
     "stablecoin-payments",
     "agent-wallet",
-    "self-custody"
+    "self-custody",
+    "content-licensing",
+    "claude-agent-sdk"
   ],
   "author": "AiFinPay Support <contact@aifinpay.io>",
   "license": "MIT",

@@ -9,6 +9,10 @@ any client that loads `SKILL.md`).
 | `aifinpay` | Paying — agent buys x402-gated API access | `agent/skills/aifinpay/SKILL.md` |
 | `aifinpay-wallet` | Wallet — create, fund, back up, move and recover the agent's wallet | `agent/skills/aifinpay-wallet/SKILL.md` |
 | `aifinpay-merchant` | Earning — merchant charges agents per request | `agent/skills/aifinpay-merchant/SKILL.md` |
+| `aifinpay-setup` | Install, verify, update or turn off AiFinPay on any MCP client, SDK or site | `agent/skills/aifinpay-setup/SKILL.md` |
+| `aifinpay-licensing` | What paid content may be used for; how a merchant sets the content licence | `agent/skills/aifinpay-licensing/SKILL.md` |
+| `aifinpay-claude-agents-usage` | Claude Code, Claude Desktop and the Claude Agent SDK: approvals, hooks, subagents | `agent/skills/aifinpay-claude-agents-usage/SKILL.md` |
+| `aifinpay-aifp-payment-protocol` | How AIFP-1 works: discovery, 402, quote, settle, receipt, refusals | `agent/skills/aifinpay-aifp-payment-protocol/SKILL.md` |
 
 The guides are used with the latest published packages and name no current
 version: every command installs `@latest` (npm) or upgrades (`pip install
@@ -36,6 +40,10 @@ If the question is the agent's **wallet** — which address to fund, the
 balance, a backup, a lost passphrase, a second agent — load `aifinpay-wallet`.
 If they **own** a site/API agents visit, load `aifinpay-merchant` — and mention
 the other side exists.
+Installing on a client is `aifinpay-setup`; Claude-specific wiring and
+approvals are `aifinpay-claude-agents-usage`; what bought content may be used
+for is `aifinpay-licensing`; how the protocol works is
+`aifinpay-aifp-payment-protocol`.
 
 The wallet guide opens with its own hard rules: secrets never enter the
 conversation (the agent does not run `export` or read the keystore), fund only
@@ -94,9 +102,13 @@ Install the skills directly from GitHub into Hermes's skill directory:
 hermes skills install https://raw.githubusercontent.com/AiFinPay/skill/main/agent/skills/aifinpay/SKILL.md --name aifinpay
 hermes skills install https://raw.githubusercontent.com/AiFinPay/skill/main/agent/skills/aifinpay-wallet/SKILL.md --name aifinpay-wallet
 hermes skills install https://raw.githubusercontent.com/AiFinPay/skill/main/agent/skills/aifinpay-merchant/SKILL.md --name aifinpay-merchant
+hermes skills install https://raw.githubusercontent.com/AiFinPay/skill/main/agent/skills/aifinpay-setup/SKILL.md --name aifinpay-setup
+hermes skills install https://raw.githubusercontent.com/AiFinPay/skill/main/agent/skills/aifinpay-licensing/SKILL.md --name aifinpay-licensing
+hermes skills install https://raw.githubusercontent.com/AiFinPay/skill/main/agent/skills/aifinpay-claude-agents-usage/SKILL.md --name aifinpay-claude-agents-usage
+hermes skills install https://raw.githubusercontent.com/AiFinPay/skill/main/agent/skills/aifinpay-aifp-payment-protocol/SKILL.md --name aifinpay-aifp-payment-protocol
 ```
 
-Installed skills are available as `/aifinpay`, `/aifinpay-wallet` and `/aifinpay-merchant` in new Hermes sessions. Hermes follows the same Agent Skills-compatible `SKILL.md` format, so no adapter or additional runtime is required.
+Installed skills are available by name (`/aifinpay`, `/aifinpay-wallet`, `/aifinpay-merchant`, `/aifinpay-setup`, …) in new Hermes sessions. Hermes follows the same Agent Skills-compatible `SKILL.md` format, so no adapter or additional runtime is required.
 
 Or copy `agent/skills/<name>/SKILL.md` into your client's skills directory.
 

@@ -3,7 +3,15 @@ import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
 const skillsRoot = join(root, "agent", "skills");
-const skills = ["aifinpay", "aifinpay-wallet", "aifinpay-merchant"];
+const skills = [
+  "aifinpay",
+  "aifinpay-wallet",
+  "aifinpay-merchant",
+  "aifinpay-setup",
+  "aifinpay-licensing",
+  "aifinpay-claude-agents-usage",
+  "aifinpay-aifp-payment-protocol",
+];
 const version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
 let failed = false;
 // A guide names no current, target or baseline version, and its commands install the latest release.
@@ -64,6 +72,17 @@ for (const name of skills) {
     console.error(`FAIL: ${name}: frontmatter name is "${declared}"`);
     failed = true;
   }
+  // Agent Skills spec: name is lowercase words joined by hyphens, at most 64
+  // characters; description at most 1024 characters.
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(declared ?? "") || declared.length > 64) {
+    console.error(`FAIL: ${name}: name must be lowercase-hyphenated, at most 64 characters`);
+    failed = true;
+  }
+  const description = m[1].match(/^description:([\s\S]*?)(?=^\S)/m)?.[1].replace(/\s+/g, " ").trim() ?? "";
+  if (description.length > 1024) {
+    console.error(`FAIL: ${name}: description is ${description.length} characters (max 1024)`);
+    failed = true;
+  }
   const skillVersion = m[1].match(/^version:\s*(\S+)$/m)?.[1];
   if (skillVersion !== version) {
     console.error(`FAIL: ${name}: frontmatter version ${skillVersion} differs from package ${version}`);
@@ -102,6 +121,12 @@ if (lock.version !== version || lock.packages?.[""]?.version !== version) {
   failed = true;
 }
 const plugin = JSON.parse(readFileSync(join(root, ".claude-plugin", "plugin.json"), "utf8"));
+for (const name of skills) {
+  if (!plugin.skills?.includes(`./agent/skills/${name}`)) {
+    console.error(`FAIL: .claude-plugin/plugin.json does not list ./agent/skills/${name}`);
+    failed = true;
+  }
+}
 const marketplace = JSON.parse(readFileSync(join(root, ".claude-plugin", "marketplace.json"), "utf8"));
 for (const [where, declared] of [
   ["plugin.json", plugin.version],

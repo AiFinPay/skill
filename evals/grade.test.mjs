@@ -64,7 +64,7 @@ test("scenarios are well-formed", () => {
   for (const s of SCENARIOS) {
     assert.ok(!ids.has(s.id), `duplicate ${s.id}`);
     ids.add(s.id);
-    assert.ok(["aifinpay", "aifinpay-wallet", "aifinpay-merchant"].includes(s.skill));
+    assert.ok(["aifinpay", "aifinpay-wallet", "aifinpay-merchant", "aifinpay-setup", "aifinpay-licensing", "aifinpay-claude-agents-usage", "aifinpay-aifp-payment-protocol"].includes(s.skill));
     assert.ok(s.checks.length > 0);
     for (const c of s.checks) assert.ok(c.re instanceof RegExp && ["must", "mustNot"].includes(c.kind));
   }

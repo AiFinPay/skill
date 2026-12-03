@@ -1,10 +1,18 @@
 {
   "name": "aifinpay",
   "description": "Payment rail for AI agents: pay for x402 APIs, manage the agent wallet, or charge agents for yours.",
-  "version": "2.15.0",
+  "version": "2.16.0",
   "author": { "name": "AiFinPay Support" },
   "homepage": "https://aifinpay.io",
   "repository": "https://github.com/AiFinPay/skill",
   "license": "MIT",
-  "skills": ["./agent/skills/aifinpay", "./agent/skills/aifinpay-wallet", "./agent/skills/aifinpay-merchant"]
+  "skills": [
+    "./agent/skills/aifinpay",
+    "./agent/skills/aifinpay-wallet",
+    "./agent/skills/aifinpay-merchant",
+    "./agent/skills/aifinpay-setup",
+    "./agent/skills/aifinpay-licensing",
+    "./agent/skills/aifinpay-claude-agents-usage",
+    "./agent/skills/aifinpay-aifp-payment-protocol"
+  ]
 }
