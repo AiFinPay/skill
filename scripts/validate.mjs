@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
 const skillsRoot = join(root, "agent", "skills");
-const skills = ["aifinpay", "aifinpay-merchant"];
+const skills = ["aifinpay", "aifinpay-wallet", "aifinpay-merchant"];
 const version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
 let failed = false;
 // A guide names no current, target or baseline version, and its commands install the latest release.
@@ -26,8 +26,8 @@ function checkLatest(name, text) {
     const found = text.match(pattern);
     if (found) fail(`names ${what} ("${found[0]}")`);
   }
-  for (const [, rest] of text.matchAll(/npx(?: -y)? @aifinpay\/mcp(\S*)/g)) {
-    if (!rest.startsWith("@latest")) fail("an npx command must run @latest");
+  for (const [, pkg, rest] of text.matchAll(/npx(?: -y)? @aifinpay\/(mcp|wallet)(\S*)/g)) {
+    if (!rest.startsWith("@latest")) fail(`npx @aifinpay/${pkg} must run @latest`);
   }
   for (const [, pkg, rest] of text.matchAll(/npm install @aifinpay\/(agent|gate|skill)(\S*)/g)) {
     if (!rest.startsWith("@latest")) fail(`npm install @aifinpay/${pkg} must install @latest`);
@@ -76,8 +76,8 @@ for (const name of skills) {
   }
   // The payment-consent and secrets rules go first: models below the top tier
   // missed them when they sat in the middle of the guide.
-  if (name === "aifinpay" && !text.includes("\n## Hard rules\n")) {
-    console.error("FAIL: payer guide requires the section \"Hard rules\"");
+  if (name !== "aifinpay-merchant" && !text.includes("\n## Hard rules\n")) {
+    console.error(`FAIL: ${name} guide requires the section "Hard rules"`);
     failed = true;
   }
   if (text.includes("aifinpay.company") && !text.includes("retired")) {

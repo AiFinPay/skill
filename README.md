@@ -7,6 +7,7 @@ any client that loads `SKILL.md`).
 | Skill | Side | File |
 |---|---|---|
 | `aifinpay` | Paying — agent buys x402-gated API access | `agent/skills/aifinpay/SKILL.md` |
+| `aifinpay-wallet` | Wallet — create, fund, back up, move and recover the agent's wallet | `agent/skills/aifinpay-wallet/SKILL.md` |
 | `aifinpay-merchant` | Earning — merchant charges agents per request | `agent/skills/aifinpay-merchant/SKILL.md` |
 
 The guides are used with the latest published packages and name no current
@@ -31,8 +32,15 @@ network consent plus backend readiness; installing instructions does not
 activate networks.
 
 Rule of thumb: if the user wants to **pay** for a paid API, load `aifinpay`.
+If the question is the agent's **wallet** — which address to fund, the
+balance, a backup, a lost passphrase, a second agent — load `aifinpay-wallet`.
 If they **own** a site/API agents visit, load `aifinpay-merchant` — and mention
 the other side exists.
+
+The wallet guide opens with its own hard rules: secrets never enter the
+conversation (the agent does not run `export` or read the keystore), fund only
+the address the paying surface reports, never overwrite a keystore, the owner
+moves the money, and the derivation is not BIP-39.
 
 For merchant reporting, follow the merchant guide's "Agent traffic: report gate
 events" section and the gate README's opt-in dashboard request reporting
@@ -80,20 +88,21 @@ claude plugin install aifinpay@aifinpay-marketplace
 
 ### Hermes Agent
 
-Install either skill directly from GitHub into Hermes's skill directory:
+Install the skills directly from GitHub into Hermes's skill directory:
 
 ```bash
 hermes skills install https://raw.githubusercontent.com/AiFinPay/skill/main/agent/skills/aifinpay/SKILL.md --name aifinpay
+hermes skills install https://raw.githubusercontent.com/AiFinPay/skill/main/agent/skills/aifinpay-wallet/SKILL.md --name aifinpay-wallet
 hermes skills install https://raw.githubusercontent.com/AiFinPay/skill/main/agent/skills/aifinpay-merchant/SKILL.md --name aifinpay-merchant
 ```
 
-Installed skills are available as `/aifinpay` and `/aifinpay-merchant` in new Hermes sessions. Hermes follows the same Agent Skills-compatible `SKILL.md` format, so no adapter or additional runtime is required.
+Installed skills are available as `/aifinpay`, `/aifinpay-wallet` and `/aifinpay-merchant` in new Hermes sessions. Hermes follows the same Agent Skills-compatible `SKILL.md` format, so no adapter or additional runtime is required.
 
 Or copy `agent/skills/<name>/SKILL.md` into your client's skills directory.
 
 ### Kimi Code CLI
 
-Install either skill directly from GitHub into Kimi's skill directory:
+Install the skills directly from GitHub into Kimi's skill directory:
 
 ```bash
 npx skills add AiFinPay/skill --agent kimi-code-cli
@@ -103,7 +112,7 @@ Installed skills are available in new Kimi sessions. Kimi Code CLI follows the s
 
 ### Qwen Code
 
-Install either skill directly from GitHub into Qwen's skill directory:
+Install the skills directly from GitHub into Qwen's skill directory:
 
 ```bash
 npx skills add AiFinPay/skill --agent qwen-code
@@ -113,7 +122,7 @@ Installed skills are available in new Qwen sessions. Qwen Code follows the same 
 
 ### Gemini CLI
 
-Install either skill directly from GitHub into Gemini's skill directory:
+Install the skills directly from GitHub into Gemini's skill directory:
 
 ```bash
 npx skills add AiFinPay/skill --agent gemini-cli
@@ -123,7 +132,7 @@ Installed skills are available in new Gemini sessions. Gemini CLI follows the sa
 
 ### GitHub Copilot
 
-Install either skill directly from GitHub into Copilot's skill directory:
+Install the skills directly from GitHub into Copilot's skill directory:
 
 ```bash
 npx skills add AiFinPay/skill --agent github-copilot
@@ -133,7 +142,7 @@ Installed skills are available in new Copilot sessions. GitHub Copilot follows t
 
 ### Cursor
 
-Install either skill directly from GitHub into Cursor's skill directory:
+Install the skills directly from GitHub into Cursor's skill directory:
 
 ```bash
 npx skills add AiFinPay/skill --agent cursor
@@ -143,7 +152,7 @@ Installed skills are available in new Cursor sessions. Cursor follows the same A
 
 ### Windsurf
 
-Install either skill directly from GitHub into Windsurf's skill directory:
+Install the skills directly from GitHub into Windsurf's skill directory:
 
 ```bash
 npx skills add AiFinPay/skill --agent windsurf
@@ -153,7 +162,7 @@ Installed skills are available in new Windsurf sessions. Windsurf follows the sa
 
 ### OpenAI Codex
 
-Install either skill directly from GitHub into Codex's skill directory:
+Install the skills directly from GitHub into Codex's skill directory:
 
 ```bash
 npx skills add AiFinPay/skill --agent codex
@@ -163,7 +172,7 @@ Installed skills are available in new Codex sessions. Codex follows the same Age
 
 ### OpenCode
 
-Install either skill directly from GitHub into OpenCode's skill directory:
+Install the skills directly from GitHub into OpenCode's skill directory:
 
 ```bash
 npx skills add AiFinPay/skill --agent opencode
@@ -173,7 +182,7 @@ Installed skills are available in new OpenCode sessions. OpenCode follows the sa
 
 ### Aider
 
-Install either skill directly from GitHub into Aider's skill directory:
+Install the skills directly from GitHub into Aider's skill directory:
 
 ```bash
 npx skills add AiFinPay/skill --agent aider
@@ -187,7 +196,11 @@ Skill markdown is authored once and mirrored:
 
 - Canonical source and npm package: this repository's `agent/skills/`.
 - MCP bundle: SDK repository `mcp/skills/SKILL.md`, copied from the installed
-  canonical package at build time (payer side only).
+  canonical package at build time (payer side only; the wallet and merchant
+  guides are not bundled, so the payer guide keeps enough wallet steps for a
+  first payment).
+- The wallet guide describes `@aifinpay/wallet` (SDK repository `wallet/`)
+  and the MCP `init`; when either CLI changes, update the guide with it.
 - The SDK repository's old `skill/README.md` only points here; it is not a
   second skill package or authored mirror.
 

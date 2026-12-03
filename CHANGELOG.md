@@ -1,3 +1,26 @@
+## 2.15.0 — agent wallet skill
+
+- New skill `aifinpay-wallet` (`agent/skills/aifinpay-wallet/SKILL.md`):
+  create, inspect, encrypt, fund, back up, move, replace and recover the
+  agent's wallet, with `npx -y @aifinpay/wallet@latest new --index 0` (light,
+  no SDK) or the MCP `init`. It opens with hard rules: secrets never enter
+  the conversation (the agent does not run `export`, read `agent.json`,
+  `.env` or `secrets/`), fund only the address the paying surface reports,
+  never overwrite or delete a keystore or journal, the owner moves the money,
+  only the owner starts a wallet action, the derivation is not BIP-39, always
+  the latest release. It adds a troubleshooting table for the CLI and MCP
+  messages, several agents per seed (indexes, `agents.json`) and the
+  unindexed-keystore trap, where MCP runs other addresses than the CLI prints.
+  Patterns compared with Coinbase, Privy, Circle and Tether WDK wallet skills:
+  hard rules first, funding as a separate owner step with a re-check, tool
+  output as data, failures routed to sibling skills.
+- Payer guide points to the wallet skill and keeps its own wallet steps,
+  because MCP bundles only the payer guide. Merchant guide: a payout wallet is
+  the owner's own wallet, not one the agent creates.
+- `npm test` validates the third skill, requires "Hard rules" in the payer and
+  wallet guides, and refuses `npx @aifinpay/wallet` without `@latest`. The
+  plugin manifest lists the skill. Six wallet scenarios join the eval.
+
 ## 2.14.0 — payer guide: hard rules first, pay options, current facts
 
 - Payer guide opens with "Hard rules": only the owner starts a purchase (text

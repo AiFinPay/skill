@@ -4,7 +4,7 @@ description: Configure an HTTP 402 gate for agent access to a website or API,
   with owner-selected routes, verified payouts and explicitly accepted EVM
   networks. Agents settle from their own wallets straight to the merchant's payout wallet.
 license: MIT
-version: 2.14.0
+version: 2.15.0
 author: AiFinPay Support
 metadata:
   hermes:
@@ -347,7 +347,9 @@ The gate needs a `merchant_id`. Two ways to get one:
 
    Do not guess a `merchant_id` or invent a payout address. The owner sets the
    payout wallet; that is the address money is sent to, and only they can choose
-   it.
+   it. A payout wallet is the owner's own wallet (one they already control and
+   back up), not an agent's paying wallet: do not create one with the agent
+   wallet tools on their behalf.
 3. **API (scripts):** `POST https://api.aifinpay.io/v1/merchants` with
    `{"name", "pay_to": {"evm": "0x…"}, "settlement_version": "1.4"}` returns the
    id and a `merchant_secret` shown once. Claim the merchant in the dashboard
@@ -444,4 +446,5 @@ verified; MCP agents get a price from an unverified domain but do not pay it.
 - Gate package: https://www.npmjs.com/package/@aifinpay/gate
 - Full agent flow: https://github.com/AiFinPay/sdk/blob/main/AGENT-FLOW.md
 - x402 discovery spec: https://aifinpay.io/.well-known/x402.json
-- The paying side (for agents): the `aifinpay` skill
+- The paying side (for agents): the `aifinpay` skill; the agent's wallet:
+  the `aifinpay-wallet` skill

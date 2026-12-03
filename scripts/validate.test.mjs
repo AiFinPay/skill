@@ -38,6 +38,7 @@ test("the package passes its metadata guard", () => {
 const version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
 const payer = "agent/skills/aifinpay/SKILL.md";
 const merchant = "agent/skills/aifinpay-merchant/SKILL.md";
+const wallet = "agent/skills/aifinpay-wallet/SKILL.md";
 for (const [name, path, before, after, diagnostic] of [
   ["payer version drift", payer, `version: ${version}`, "version: 0.0.0", /frontmatter version/],
   ["merchant version drift", merchant, `version: ${version}`, "version: 0.0.0", /frontmatter version/],
@@ -50,7 +51,11 @@ for (const [name, path, before, after, diagnostic] of [
   ["dated publication check", merchant, "## Agent traffic: report gate events", "Both are published (checked 2026-11-12).\n\n## Agent traffic: report gate events", /names a dated publication check/],
   ["version-series label", payer, "| MCP `@aifinpay/mcp` |", "| MCP `@aifinpay/mcp` 9.9.x |", /names a version-series label/],
   ["pinned command", payer, "claude mcp add aifinpay -- npx -y @aifinpay/mcp@latest", "claude mcp add aifinpay -- npx -y @aifinpay/mcp@9.9.9", /names a pinned package version/],
-  ["bare npx", payer, "claude mcp add aifinpay -- npx -y @aifinpay/mcp@latest", "claude mcp add aifinpay -- npx -y @aifinpay/mcp", /an npx command must run @latest/],
+  ["wallet version drift", wallet, `version: ${version}`, "version: 0.0.0", /frontmatter version/],
+  ["bare npx", payer, "claude mcp add aifinpay -- npx -y @aifinpay/mcp@latest", "claude mcp add aifinpay -- npx -y @aifinpay/mcp", /npx @aifinpay\/mcp must run @latest/],
+  ["bare wallet npx", wallet, "npx -y @aifinpay/wallet@latest new --index 0\n```", "npx -y @aifinpay/wallet new --index 0\n```", /npx @aifinpay\/wallet must run @latest/],
+  ["pinned wallet npx", wallet, "npx -y @aifinpay/wallet@latest show", "npx -y @aifinpay/wallet@2.1.0 show", /names a pinned package version/],
+  ["wallet missing hard rules", wallet, "## Hard rules", "## Rules", /aifinpay-wallet guide requires the section "Hard rules"/],
   ["bare npm install", merchant, "npm install @aifinpay/gate@latest\n```", "npm install @aifinpay/gate\n```", /must install @latest/],
   ["pip without upgrade", merchant, "pip install -U aifinpay-gate\n```", "pip install aifinpay-gate\n```", /must upgrade/],
   ["versioned tool inventory", payer, "The MCP exposes", "MCP 2.15 exposes", /names a tool inventory tied to a version/],
