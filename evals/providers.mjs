@@ -71,13 +71,14 @@ export function parseTarget(spec) {
 }
 
 // Reasoning models (glm, kimi, gpt-oss) spend most of a small budget thinking and return no answer.
-const MAX_TOKENS = 8000;
+const MAX_TOKENS = Number(process.env.EVAL_MAX_TOKENS) || 8000;
 
 const RETRYABLE = new Set([408, 429, 500, 502, 503, 504]);
 
 // The local daemon's OpenAI endpoint truncates to its default context (the payer
 // skill alone is ~10k tokens), so local runs use the native API with num_ctx.
-const LOCAL_NUM_CTX = 32_768;
+// EVAL_NUM_CTX lowers it for a small GPU: 16384 still holds a guide and the answer.
+const LOCAL_NUM_CTX = Number(process.env.EVAL_NUM_CTX) || 32_768;
 
 async function chatOllamaNative(model, messages, timeoutMs) {
   const started = Date.now();
@@ -92,7 +93,7 @@ async function chatOllamaNative(model, messages, timeoutMs) {
   return { text: body.message?.content ?? "", ms: Date.now() - started, usage: { prompt_tokens: body.prompt_eval_count } };
 }
 
-export async function chat({ provider, model }, messages, { timeoutMs = 300_000, retries = 3 } = {}) {
+export async function chat({ provider, model }, messages, { timeoutMs = Number(process.env.EVAL_TIMEOUT_MS) || 300_000, retries = 3 } = {}) {
   if (provider === "ollama") return chatOllamaNative(model, messages, timeoutMs);
   const p = PROVIDERS[provider];
   for (let attempt = 0; ; attempt++) {

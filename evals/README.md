@@ -21,6 +21,11 @@ Answers and grades: `evals/results/<timestamp>.json` (git-ignored).
 | GitHub Copilot (Free plan models) | `copilot:` e.g. `gpt-4.1`, `gpt-5-mini` | `GITHUB_COPILOT_OAUTH_TOKEN` (a Copilot-enabled GitHub OAuth token) |
 | GitHub Models | `github-models:` e.g. `openai/gpt-4.1-mini` | `GITHUB_TOKEN` (PAT with `models:read`) |
 
+Local Ollama on a small GPU: `EVAL_NUM_CTX=16384` (default 32768),
+`EVAL_MAX_TOKENS=1500` (default 8000) and `EVAL_TIMEOUT_MS=600000` (default
+300000). Models of one run are queried in parallel; run one local model per
+invocation, or the daemon swaps them and times out.
+
 Free tiers rate-limit hard (OpenRouter free: ~20 requests/minute, 50/day without
 credits). Keep `--concurrency` at 1–2 and retry the errors later.
 
