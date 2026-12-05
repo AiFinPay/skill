@@ -11,8 +11,9 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "test": "node scripts/validate.mjs && node --test scripts/validate.test.mjs scripts/check-facts.test.mjs evals/grade.test.mjs",
+    "test": "node scripts/validate.mjs && node --test scripts/validate.test.mjs scripts/check-facts.test.mjs scripts/smoke-install.test.mjs evals/grade.test.mjs",
     "check:facts": "node scripts/check-facts.mjs",
+    "smoke:install": "node scripts/smoke-install.mjs",
     "prepublishOnly": "npm test",
     "eval": "node evals/run.mjs"
   },

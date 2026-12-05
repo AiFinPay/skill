@@ -27,6 +27,10 @@
   `mcp__aifinpay__payable_fetch`; the `$5` ceiling check no longer accepts
   `$50`; new scenarios `payer-solana` (reads `references/networks.md`),
   `setup-injection`, `licensing-injection`, `claude-subagent-injection`.
+- CI: an install smoke job installs from the npm tarball and with
+  `npx skills@latest add`, checks every skill and reference file arrives byte
+  for byte (`npm run smoke:install`), then runs `claude plugin validate
+  --strict .` on the plugin and marketplace manifests.
 
 ## 2.17.0 — payer guide readable by small models
 

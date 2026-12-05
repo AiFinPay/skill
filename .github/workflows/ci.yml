@@ -31,3 +31,21 @@ jobs:
         run: npm test
       - name: Verify shipped files
         run: npm pack --dry-run --ignore-scripts
+
+  install-smoke:
+    name: install smoke (npm tarball, skills CLI, Claude plugin)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+      # Installs the skills the ways the README gives, into throwaway projects,
+      # and checks every skill and reference file arrives byte for byte.
+      - name: npm tarball and skills CLI install
+        run: npm run smoke:install
+      # No login is needed: validate reads the manifests and skills locally.
+      - name: Claude Code plugin and marketplace manifests
+        run: |
+          npm install -g --no-audit --no-fund --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code@latest
+          claude plugin validate --strict .

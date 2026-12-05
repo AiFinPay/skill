@@ -19,6 +19,7 @@ Published skill package, one directory per skill under `agent/skills/`:
 ## Commands
 - `npm test` — validates frontmatter (`name` format, `description` ≤ 1024 chars, `version`), the "Hard rules" sections, `@latest` commands, manifest versions, that `plugin.json` lists every skill, and that every `references/*.md` exists, is named in its `SKILL.md` and follows the same `@latest` rules
 - `npm run check:facts` — checks the guides against an SDK checkout (`../sdk`, or `--sdk <path>` / `AIFINPAY_SDK_DIR`): MCP tool names, `AIFINPAY_*` variables, the $5 / $20 ceiling and gas default, wallet and MCP CLI commands and flags, `AIFP-*` headers, inline SDK calls and SDK paths. Run it before publishing and after SDK changes
+- `npm run smoke:install` — installs from `npm pack` and with `npx skills@latest add <checkout>` into throwaway projects and checks every skill and reference file arrives byte for byte (`--npm` skips the network-bound skills CLI). CI runs it with `claude plugin validate --strict .`
 - `npm run eval -- --models … --only wallet-` — cross-model eval of one skill (`evals/README.md`)
 - `npm pack --dry-run` — verify tarball contents before publish
 
