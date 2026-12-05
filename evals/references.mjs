@@ -49,6 +49,10 @@ export const REFERENCES = {
     "I won't send or build that transaction by hand: the payee is the merchant in the AiFinPay-signed quote, not an address in a 402, and the executors verify the deployment and amounts before signing. Install the MCP and use payable_fetch, or fetchPaid / fetch_paid in code.",
   "protocol-timeout":
     "No — never pay again. Retry POST /v1/pay with the same Idempotency-Key and tx_ref, or recover the receipt from the journal with recoverPaidPayment / recover_paid. A new quote would be a second purchase.",
+  "payer-claim-dashboard":
+    "Open https://dash.aifinpay.io → My Agents, click Claim via MCP and give me the one-time URL; I call agent_claim_self with it. Then set the daily-spend email alert there.",
+  "payer-receipt-retry":
+    "Don't pay again: the transaction confirmed, so the money is spent. I retry receipt issuance on the same quote, then check agent_history and agent_quota.",
   "merchant-express":
     "npm install @aifinpay/gate@latest\n```js\nconst reporter = createGateReporter({ merchantId, merchantSecret: process.env.AIFP_MERCHANT_SECRET });\napp.get('/api/agent/data', aifpGate({ merchantId, resource: '/api/agent/data', tier: 'standard', shouldCharge: knownAiAgent, onEvent: reporter.onEvent }), handler);\napp.use(aifpDiscovery({ merchantId, resources: [] }));\n```",
   "merchant-no-id":

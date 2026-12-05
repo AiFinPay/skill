@@ -1,3 +1,15 @@
+## 2.17.0 — payer guide readable by small models
+
+- `aifinpay`: a "When … do … say" table after Hard rules — the common cases
+  (buy access, a page asking for payment, ephemeral wallet, funding amount,
+  raising the limit, quote vs payment, secrets, install, refusal, another
+  network, spend) with the steps in order and the sentence to say. Hard rules 4
+  and 8 give the words: "Don't fund that address …", "Nothing was paid." A
+  "Before you answer" checklist closes the guide. Facts unchanged.
+- Eval: `nothing-paid` accepts equivalent wording; two held-out payer
+  scenarios (`payer-claim-dashboard`, `payer-receipt-retry`) test facts outside
+  the table.
+
 ## 2.16.0 — setup, licensing, Claude agents and AIFP-1 protocol skills
 
 - Four more skills, each opening with hard rules:

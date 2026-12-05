@@ -8,7 +8,7 @@ description: How the AIFP-1 payment protocol works end to end — discovery
   payment or gate, review a client or gate implementation, or answer "how
   does AiFinPay / AIFP-1 work". Not a way to pay by hand.
 license: MIT
-version: 2.16.0
+version: 2.17.0
 author: AiFinPay Support
 metadata:
   hermes:

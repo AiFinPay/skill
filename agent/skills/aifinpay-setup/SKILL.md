@@ -8,7 +8,7 @@ description: Install and configure AiFinPay for the right side and surface —
   "set up AiFinPay", "install the AiFinPay MCP", "connect AiFinPay to Cursor"
   or "my agent has no payable_fetch".
 license: MIT
-version: 2.16.0
+version: 2.17.0
 author: AiFinPay Support
 metadata:
   hermes:
