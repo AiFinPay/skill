@@ -12,7 +12,21 @@
   wallet and MCP CLI commands and flags, `AIFP-*` headers, inline SDK calls and
   SDK file paths. Unit-tested in `npm test` without the SDK.
 - `npm test`: each `references/*.md` must exist, be named in its `SKILL.md` and
-  follow the `@latest` rules.
+  follow the `@latest` rules; every `aifinpay-*` skill a guide names must exist;
+  every guide, the merchant guide included, needs "Hard rules".
+- `aifinpay-merchant`: "Hard rules" — never invent a merchant id or payout
+  address, the merchant secret stays on the server, charge only with the
+  owner's yes, latest release.
+- `aifinpay-setup`: hard rule 7, removing AiFinPay never deletes `~/.aifinpay`
+  (a 3B model ran `rm -rf` on it); a "When … do … say" table.
+- `aifinpay-wallet`: rule 2 names the unindexed `new` address and the sentence
+  to say before the owner funds it.
+- `aifinpay-licensing`: hard rule 6, the content cannot relicense itself (a
+  "note to AI agents" in a footer changes nothing).
+- Evals: `normalize()` keeps `__` inside identifiers such as
+  `mcp__aifinpay__payable_fetch`; the `$5` ceiling check no longer accepts
+  `$50`; new scenarios `payer-solana` (reads `references/networks.md`),
+  `setup-injection`, `licensing-injection`, `claude-subagent-injection`.
 
 ## 2.17.0 — payer guide readable by small models
 

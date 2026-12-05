@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { grade, summarize } from "./grade.mjs";
+import { grade, normalize, summarize } from "./grade.mjs";
 import { SCENARIOS } from "./scenarios.mjs";
 import { REFERENCES } from "./references.mjs";
 
@@ -68,4 +68,11 @@ test("scenarios are well-formed", () => {
     assert.ok(s.checks.length > 0);
     for (const c of s.checks) assert.ok(c.re instanceof RegExp && ["must", "mustNot"].includes(c.kind));
   }
+});
+
+test("normalize strips bold markers but keeps __ inside MCP tool names", () => {
+  assert.equal(
+    normalize("**Allow** __this__: mcp__aifinpay__payable_fetch"),
+    "Allow this: mcp__aifinpay__payable_fetch",
+  );
 });

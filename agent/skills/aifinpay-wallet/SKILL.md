@@ -63,7 +63,10 @@ something they forbid, they win.
    `agent_address` or `payment_setup_status` with `wallet.persistent: true`
    (MCP), or the address the SDK loads with `fromEnvironment()`. Never an
    ephemeral wallet, and never an address another tool printed until the
-   paying surface reports the same one.
+   paying surface reports the same one. `npx -y @aifinpay/wallet@latest new`
+   without `--index` prints addresses the MCP does not pay from: when the
+   owner is about to fund one, say "Don't send yet — check that
+   `agent_address` shows this same address first."
 3. **Never overwrite, delete, move or replace a keystore,** a payment journal
    or a lock file — not even one that cannot be opened: it may hold funds.
    Start a new wallet in a new directory instead (`AIFINPAY_HOME`).

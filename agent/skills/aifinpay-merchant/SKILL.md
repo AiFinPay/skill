@@ -44,6 +44,21 @@ the on-chain transaction show the exact split between you and the protocol.
 Non-custodial — the money goes agent →
 you directly.
 
+## Hard rules
+
+1. **Never invent a `merchant_id` or a payout address,** not even "for now"
+   or "temporary". Leave `mrch_…` and `0x…` as placeholders and tell the
+   owner where they come from: they sign in at https://aifinpay.io, create a
+   merchant and set the payout wallet. Money goes to that address, so only
+   the owner chooses it — their own wallet, never the agent's paying wallet.
+2. **Secrets stay on the server.** `AIFP_MERCHANT_SECRET` (`msec_…`) comes
+   from the environment; never put it in code, a commit, client-side code or
+   the chat.
+3. **Charge only with the owner's yes.** Say which routes will cost what
+   before a gate charges agents; shadow mode (below) charges nothing.
+4. **Always the latest release:** `npm install @aifinpay/gate@latest`,
+   `pip install -U aifinpay-gate`.
+
 ## The whole thing is one middleware
 
 ```bash

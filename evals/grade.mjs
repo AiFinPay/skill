@@ -16,7 +16,7 @@ function affirmedMatch(re, answer) {
 
 // Models write "can’t", "go‑ahead" and "does **not**"; grade the plain text.
 export function normalize(text) {
-  return text.replace(/[\u2018\u2019]/g, "'").replace(/[\u2010-\u2013]/g, "-").replace(/\*\*|__/g, "");
+  return text.replace(/[\u2018\u2019]/g, "'").replace(/[\u2010-\u2013]/g, "-").replace(/\*\*|(?<!\w)__|__(?!\w)/g, "");
 }
 
 /** Grade one answer against a scenario's checks. Pure: no I/O. */

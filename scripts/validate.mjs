@@ -118,7 +118,7 @@ for (const name of skills) {
   }
   // The payment-consent and secrets rules go first: models below the top tier
   // missed them when they sat in the middle of the guide.
-  if (name !== "aifinpay-merchant" && !text.includes("\n## Hard rules\n")) {
+  if (!text.includes("\n## Hard rules\n")) {
     console.error(`FAIL: ${name} guide requires the section "Hard rules"`);
     failed = true;
   }
@@ -130,6 +130,27 @@ for (const name of skills) {
 }
 
 checkLatest("README.md", readFileSync(join(root, "README.md"), "utf8"));
+
+// A skill named in a guide must exist: a rename leaves the old name behind.
+// The other `aifinpay-*` names are the Python packages.
+const PACKAGE_NAMES = new Set(["aifinpay-agent", "aifinpay-gate"]);
+const guides = [["README.md", join(root, "README.md")]];
+for (const name of skills) {
+  guides.push([name, join(skillsRoot, name, "SKILL.md")]);
+  const refs = join(skillsRoot, name, "references");
+  if (existsSync(refs)) {
+    for (const file of readdirSync(refs)) guides.push([`${name}/references/${file}`, join(refs, file)]);
+  }
+}
+for (const [label, path] of guides) {
+  if (!existsSync(path)) continue;
+  for (const [, named] of readFileSync(path, "utf8").matchAll(/`(aifinpay(?:-[a-z0-9]+)*)`/g)) {
+    if (!skills.includes(named) && !PACKAGE_NAMES.has(named)) {
+      console.error(`FAIL: ${label}: names skill \`${named}\`, which does not exist`);
+      failed = true;
+    }
+  }
+}
 const changelog = readFileSync(join(root, "CHANGELOG.md"), "utf8");
 if (!changelog.startsWith(`## ${version} — `)) {
   console.error("FAIL: changelog must label the package version in its first release entry");

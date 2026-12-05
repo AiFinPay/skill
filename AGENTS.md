@@ -26,5 +26,5 @@ Published skill package, one directory per skill under `agent/skills/`:
 - Keep instructions aligned with shipped packages and the gated MCP tool inventory; never document ungated signing or unverified settlement.
 - A new skill is registered in `scripts/validate.mjs` (`skills`), `.claude-plugin/plugin.json` (`skills`), the README table and Hermes commands, and gets eval scenarios in `evals/scenarios.mjs`.
 - Wallet guide facts come from the SDK repository's `wallet/` (CLI `src/cli.ts`, README) and `mcp/bin/aifinpay-mcp.js` (`init`). Never document an agent running `export`, reading `agent.json` / `.env` / `secrets/`, or moving funds; key handling is the owner's, outside the agent.
-- Every guide except the merchant guide opens with its hard rules (the validator requires the section). Rules that protect money or secrets go there, not deep in a later section.
+- Every guide opens with its hard rules (the validator requires the section). Rules that protect money or secrets go there, not deep in a later section.
 - Bump package, lock, plugin manifest versions and CHANGELOG together when shipped files change. `npm test` validates metadata. The guides name no current, target or baseline package version: commands install `@latest` (npm) or upgrade (`pip install -U`), and a version number appears only as a minimum ("X and later"). `npm test` enforces it.

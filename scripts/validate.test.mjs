@@ -58,6 +58,7 @@ for (const [name, path, before, after, diagnostic] of [
   ["description over 1024 characters", "agent/skills/aifinpay-setup/SKILL.md", "description: Install and configure AiFinPay", `description: ${"x".repeat(1100)} Install and configure AiFinPay`, /description is \d+ characters/],
   ["skill missing from plugin.json", ".claude-plugin/plugin.json", '"./agent/skills/aifinpay-licensing",', "", /plugin.json does not list .\/agent\/skills\/aifinpay-licensing/],
   ["protocol missing hard rules", "agent/skills/aifinpay-aifp-payment-protocol/SKILL.md", "## Hard rules", "## Rules", /aifinpay-aifp-payment-protocol guide requires the section "Hard rules"/],
+  ["merchant missing hard rules", merchant, "## Hard rules", "## Rules", /aifinpay-merchant guide requires the section "Hard rules"/],
   ["wallet missing hard rules", wallet, "## Hard rules", "## Rules", /aifinpay-wallet guide requires the section "Hard rules"/],
   ["bare npm install", merchant, "npm install @aifinpay/gate@latest\n```", "npm install @aifinpay/gate\n```", /must install @latest/],
   ["pip without upgrade", merchant, "pip install -U aifinpay-gate\n```", "pip install aifinpay-gate\n```", /must upgrade/],
@@ -67,6 +68,7 @@ for (const [name, path, before, after, diagnostic] of [
   ["reference never named", payer, "| `references/dev-mode.md` |", "| `dev-mode` |", /references\/dev-mode.md is never named/],
   ["named reference missing", payer, "`references/history.md`", "`references/histories.md`", /names references\/histories.md, which does not exist/],
   ["pinned command in a reference", "agent/skills/aifinpay/references/wallet.md", "npx -y @aifinpay/mcp@latest init", "npx -y @aifinpay/mcp init", /aifinpay\/references\/wallet.md: npx @aifinpay\/mcp must run @latest/],
+  ["unknown skill named", "agent/skills/aifinpay-setup/SKILL.md", "| `aifinpay-wallet` |", "| `aifinpay-wallets` |", /names skill `aifinpay-wallets`, which does not exist/],
   ["changelog version drift", "CHANGELOG.md", `## ${version}`, "## 0.0.0", /changelog must label the package version/],
 ]) {
   test(`reject ${name}`, () => {
