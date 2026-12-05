@@ -8,7 +8,7 @@ description: Use AiFinPay from Claude — Claude Code (claude mcp add, scopes,
   access, asks how to require approval for payable_fetch, or builds an agent
   on the Claude Agent SDK that pays.
 license: MIT
-version: 2.17.0
+version: 2.17.1
 author: AiFinPay Support
 metadata:
   hermes:

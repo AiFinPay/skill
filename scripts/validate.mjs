@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -42,6 +42,28 @@ function checkLatest(name, text) {
   }
   for (const [, upgrade, pkg] of text.matchAll(/pip install (-U )?aifinpay-(agent|gate)/g)) {
     if (!upgrade) fail(`pip install aifinpay-${pkg} must upgrade (-U)`);
+  }
+}
+
+// Reference files load on demand (progressive disclosure). Each one the guide
+// names must exist, each one present must be named, and each follows the same
+// install rules as the guide itself.
+function checkReferences(name, text) {
+  const dir = join(skillsRoot, name, "references");
+  const named = new Set([...text.matchAll(/`references\/([\w.-]+\.md)`/g)].map((m) => m[1]));
+  const present = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".md")) : [];
+  for (const file of named) {
+    if (!present.includes(file)) {
+      console.error(`FAIL: ${name}: names references/${file}, which does not exist`);
+      failed = true;
+    }
+  }
+  for (const file of present) {
+    if (!named.has(file)) {
+      console.error(`FAIL: ${name}: references/${file} is never named in SKILL.md`);
+      failed = true;
+    }
+    checkLatest(`${name}/references/${file}`, readFileSync(join(dir, file), "utf8"));
   }
 }
 
@@ -89,6 +111,7 @@ for (const name of skills) {
     failed = true;
   }
   checkLatest(name, text);
+  checkReferences(name, text);
   if (name === "aifinpay" && !text.includes("\n## Always the latest release\n")) {
     console.error("FAIL: payer guide requires the section \"Always the latest release\"");
     failed = true;

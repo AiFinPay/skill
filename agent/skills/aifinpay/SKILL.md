@@ -6,7 +6,7 @@ description: Pay for x402-gated APIs and sites as an agent (AIFP-1 on an owner-s
   wallet, payment history, prepaid quotas and Agent Passport records through
   the AiFinPay MCP server or SDK.
 license: MIT
-version: 2.17.0
+version: 2.17.1
 author: AiFinPay Support
 metadata:
   hermes:
@@ -150,51 +150,9 @@ version, because a number written here is out of date at the next release.
 | Node `@aifinpay/agent` | `fetchPaid` with a v14 journal, gas cap and owner budgets. Select another network with `v14.chain`; select a pinned stablecoin with `v14.asset`. Native payments require an independent native/USD rate. |
 | Python `aifinpay-agent` | `agent.fetch_paid(url, allowed_origins=…, max_amount_usd=…, daily_amount_usd=…)`; use explicit `chain` and the chain's native gas cap for another network, or a pinned stablecoin `asset`. `agent.recover_paid(journal_path)` recovers the original transaction. |
 
-The client descriptors below are the same in all three packages. They do not
-activate a deployment, enroll a merchant or prove a completed payment.
-
-| Owner chain name | Chain ID | Native payment and gas | Pinned stablecoin symbols |
-|---|---|---|---|
-| `polygon` | 137 | POL | `USDC`, `USDC.e` |
-| `base` | 8453 | ETH | `USDC` |
-| `optimism` | 10 | ETH | `USDC` |
-| `arbitrum` | 42161 | ETH | `USDC` |
-| `avalanche` | 43114 | AVAX | `USDC`, `USDT` |
-| `bnb` | 56 | BNB | `USDC`, `USDT` |
-| `unichain` | 130 | ETH | `USDC` |
-| `xrplevm` | 1440000 | XRP | None |
-| `robinhood` | 4663 | ETH | `USDe`, `USDG` |
-| `botchain` | 677 | BOT (gas only, no native payment) | `USDT` |
-| `arc` | 5042 | USDC (gas only, no native payment) | `USDC` |
-| `arctestnet` | 5042002 | USDC (gas only, no native payment) | `USDC` |
-
-Use the exact symbols and chain names. Token addresses and decimals are pinned
-independently per network; a token with the same symbol at another address is
-not accepted. BNB USDC/USDT and Robinhood USDe use 18 decimals; the other pinned
-stablecoins use 6. USD micro-units remain 6 decimals. The SDK validates exact
-integer `token_settlement` amounts, approval, signed gross and every split leg;
-never scale, round or edit quote fields yourself.
-
-Arc and BOT Chain pay only in their stablecoin. On `arc` USDC is also the gas,
-so `AIFINPAY_MAX_GAS` is in USDC; `arctestnet` needs `AIFINPAY_MODE=dev`. On
-`botchain` the owner sets `AIFINPAY_PAY_ASSET=USDT`; gas is BOT and
-`AIFINPAY_MAX_GAS` is in BOT.
-
-Read the selected issuer's `/api/payment-capabilities` and the merchant's
-discovery/quote. A new network also requires the merchant's explicit accepted
-network set, verified payout, a served deployment and a working verifier/rate.
-If the backend refuses a network, retain the refusal and ask the owner to
-resolve readiness; do not switch networks or construct a manual payment.
-`@aifinpay/deployments` 2.1.0 (agent 2.10.0 and later) enables the Solana
-mainnet and devnet records; the backend must still serve the network.
-`/api/payment-capabilities` lists only the networks it takes payments on, with
-no status fields: a network that is absent is not served, and a row without
-`native` is paid in its listed tokens only. Read it again before paying
-anywhere but Polygon. MCP and Python pay on these EVM networks and Solana.
-The Node SDK also pays native APT and NEAR through an explicit `accountV14`
-authorization (agent 2.15.0 and later). None of the three pays on Casper.
-`botchain` is BOT Chain, not an alias for Robinhood. Wallet derivation on a
-network does not establish payment support.
+Networks other than Polygon — the chain table, stablecoins, gas, Solana —
+are in `references/networks.md`. Before paying anywhere but Polygon, read the
+issuer's `/api/payment-capabilities`: a network it does not list is not served.
 
 ## Agent workflow and tools
 
@@ -401,20 +359,8 @@ amount `payment_setup_status` prices. Funding a wallet does not establish
 unlimited spend authority. Use the owner's actual approved origins and ceiling,
 then call `payable_fetch({"url":"https://merchant.example/api/data"})`.
 
-For another network, the owner sets `AIFINPAY_PAY_CHAIN` to an exact name in
-the table and `AIFINPAY_MAX_GAS` in its native currency. For Base, for example,
-the currency is ETH; the owner must choose a cap that covers the current
-worst-case estimate. `AIFINPAY_MAX_GAS_POL` is refused outside Polygon rather
-than interpreted as another currency. Fund the same EVM address **on the
-selected network** with its native currency for gas and the selected asset
-for the batch. A quote for another network is refused; only the owner changes
-the network or limits.
-
-Stablecoin payments budget approval and settlement together. Base, Optimism
-and Unichain include L1 data and operator fees in the worst-case gas estimate;
-an unavailable required fee read stops payment before signing. Arbitrum and
-Robinhood use the Nitro estimate that already includes parent-chain data and
-do not add that fee twice. A refusal never authorizes raising a gas cap.
+For another network the owner sets `AIFINPAY_PAY_CHAIN` and `AIFINPAY_MAX_GAS`
+in that network's native coin (`references/networks.md`).
 
 It supports GET resources and authorized AIFP-1 v1.4 payments on the selected
 supported EVM network. It verifies
@@ -422,21 +368,8 @@ the quote, price, deployment, signer and receipt, saves the transaction before
 broadcasting, and reuses the purchased batch. No custom merchant script is
 needed. Other protocol/version/asset paths fail closed.
 
-A pending result retains the original signed transaction and network.
-Retrying recovers its receipt without sending a replacement transaction.
-Unknown broadcasts keep their budget reservation indefinitely; confirmed
-spend is never refunded by a later receipt or HTTP failure. Daily confirmed
-spend uses a rolling 24-hour window. Unresolved access stays guarded even if
-the owner later changes networks. Use one shared local filesystem for the
-wallet's ledger/journal across local processes; this is not a multi-host lock.
-Do not delete journals, remove an unknown lock, replace a wallet, bypass a
-reservation or downgrade with unresolved state. Reconcile with the original
-transaction and verified receipt/revert evidence first. A legacy journal
-without its network can be adopted only when actual signed bytes match the
-owner-selected chain, payer, pinned target and exact call. Insufficient
-evidence requires manual receipt reconciliation. Quote signing expiry does
-not itself require a second settlement. Raw transactions and receipt JWTs
-remain private.
+A payment above **1000 USD equivalent per account per transaction** needs KYC:
+stop, and never split it across accounts.
 
 ### Network access
 
@@ -447,11 +380,17 @@ native/USD check MCP uses the pinned Chainlink feed on Polygon or Base, then
 `api.coinbase.com`, then `api.coingecko.com`. Other networks use those independent
 HTTP price sources. An implausible, stale or future-dated rate is refused. If no rate is available,
 `payable_fetch` stops before paying and nothing is spent; tell the owner which
-hosts to allow rather than inventing a workaround. With the Node SDK, pass your
-own `nativeUsdPrice`: Chainlink POL/USD on Polygon, Coinbase `POL-USD`, or
-CoinGecko `polygon-ecosystem-token` (never `matic-network`, frozen since
-February 2026); on Base, ETH/USD from Chainlink on Base, Coinbase `ETH-USD` or
-CoinGecko `ethereum`.
+hosts to allow rather than inventing a workaround. The Node SDK takes its own
+rate source (`references/sdk.md`).
+
+## When something fails after signing
+
+A timeout, a `503` or a missing receipt after the transaction was sent is not
+a failed payment. Never pay again: call `payable_fetch` with the same URL — it
+recovers the receipt of the original transaction — and check
+`agent_history` (`source: "receipts"`) and `agent_quota` before reporting.
+Retry receipt issuance on temporary errors without paying again. Do not delete
+journals or locks (`references/recovery.md`).
 
 ## After creating a wallet: link it to the owner's dashboard
 
@@ -494,47 +433,6 @@ API catalog linked by that site. A dev hostname does not imply testnet. If a
 site's `llms.txt` incorrectly links another origin, report the broken link and
 check discovery on the requested origin; never assume both sites share routes.
 
-## Wallet source priority
-
-The local server selects one identity in this order:
-
-1. SEED_HASH environment variable: 32-byte hex seed, 64 hex characters,
-   optionally prefixed with 0x. Passed directly to AiFinPayAgent.fromSeed;
-   no second hash, no mnemonic conversion.
-2. ./aifinpay/agents.json relative to the MCP process working directory.
-   AIFINPAY_AGENTS_FILE may name an explicit absolute path.
-3. Legacy AIFINPAY_AGENT_SECRET base58 secret.
-4. Legacy ~/.aifinpay/agent.json (or AIFINPAY_HOME/agent.json).
-
-The project-file schema is:
-
-```json
-{"agents":[{"id":"research-agent","seed_hash":"REDACTED"}]}
-```
-
-REDACTED is a placeholder, not a usable seed. With more than one record,
-AIFINPAY_AGENT_ID must select exactly one id. Invalid configured sources stop
-loading; they never silently generate a new wallet or fall back to another.
-Keep secret files private (mode 600), outside Git and outside chat. Never ask
-for a real seed, print it, or send it to the backend. Use agent_address to
-confirm the public wallet selected. With no configured identity the server
-uses an ephemeral wallet: do not fund it.
-
-## Init and reconnect
-
-`npx -y @aifinpay/mcp@latest init` creates the legacy keystore only when no configured
-wallet exists, and only with `AIFINPAY_WALLET_PASSPHRASE` set
-(encrypted) or `--plaintext` for a disposable test wallet. It preserves existing
-wallets. After creating one, offer the owner the dashboard link (above). After init or a local wallet-file
-update, call agent_reload in the existing MCP connection, then agent_address.
-The reload returns only public addresses and preserves the old identity if
-loading fails. This server does not require a new conversation.
-
-Installing a new package or changing launch environment variables requires the
-MCP host to launch/reconnect the server process. Shell exports cannot change an
-already running process. Whether the host can reconnect in the same UI session
-is client-specific; do not universally prescribe restarting the whole chat.
-
 ## Payment history is required before reporting spend
 
 Use agent_history. Do not guess /v1/history, /v1/payments or /v1/wallet/tx.
@@ -547,79 +445,14 @@ Use agent_history. Do not guess /v1/history, /v1/payments or /v1/wallet/tx.
 {"passport":"AIFP-000000042","source":"receipts","network":"polygon"}
 ```
 
-Canonical AIFP-1 economics are gross-inclusive: the agent pays the quoted
-price. A protocol fee is included in that price, and each quote
-(`fee_policy`) and the on-chain transaction show the exact split between the
-merchant and the protocol. The networks production serves are the rows
-of the issuer's `/api/payment-capabilities`. Client descriptors
-do not prove production activation; check issuer capabilities and merchant
-authorization. This source cohort adds a Solana v1.4 adapter with explicit
-network, asset and fee/rent limits; its published deployment records are
-enabled; whether the backend serves Solana is in the same capabilities read. The smallest paid batch is $0.02, plus network fees and any
-required account rent.
+Routes, fee economics and paging are in `references/history.md`.
 
-(The legacy v1.2 bridge added its fee on top of the price. Splitter v1.2 and
-v1.3 are deprecated and not recommended for use; pay through v1.4.)
+## Wallet
 
-Routes:
-
-- GET /v1/agents/:address/transactions?chain=polygon&limit=25&offset=0:
-  public facts from indexed AiFinPay settlements in the durable ledger on
-  backends with that network's indexer. Select the configured network with
-  `chain`; a source descriptor does not prove indexing coverage. Excludes
-  arbitrary wallet transfers and may lag the chain.
-- GET /v1/agents/:address/receipts?limit=25&offset=0: retained prepaid-batch
-  metadata, including test payments. Never includes the spendable receipt JWT.
-- GET /v1/agents/:address/statement?days=7: retained billing statement.
-- GET /api/agent/resolve/:identifier: public verified passport wallet bindings,
-  only on backends with the Agent Passport service installed.
-
-## Wallet: recovery and encryption
-
-Backups, moving a wallet, several agents per seed and a troubleshooting table
-are in the `aifinpay-wallet` skill.
-
-For a funded crawler or balance check, load the existing persistent identity
-first with `AiFinPayAgent.fromEnvironment()` (or the MCP identity priority
-above). If no persistent identity is configured, stop and ask the operator to
-configure one; never use `Agent.new()` or create a replacement wallet and then
-fund it. An ephemeral agent is for inspection only and must never be funded.
-`npx -y @aifinpay/mcp@latest init` creates the wallet only when no configured wallet
-exists. On an interactive TTY it may print a one-time private-key recovery line
-for the operator to back up offline; automated agents must never request,
-capture, log or repeat that line. Non-interactive runs suppress it.
-
-Encrypt the on-disk keystore by setting a passphrase before creating it:
-
-```bash
-AIFINPAY_WALLET_PASSPHRASE="…" npx -y @aifinpay/mcp@latest init
-```
-
-Then `~/.aifinpay/agent.json` is scrypt + AES-256-GCM ciphertext instead of
-plaintext. Keep the passphrase — the wallet is unrecoverable without it. One
-seed derives addresses on every supported chain (EVM, Solana, and more); you
-do not need a seed per chain.
-
-## Payment guideline
-
-When asked to pay for a paid API or crawl a paywalled site:
-
-1. **Discover:** `GET {baseUrl}/.well-known/x402.json` — lists paid routes.
-   **Protocol:** AIFP-1 (AiFinPay x402).
-2. **Price:** read `Available Resources & Pricing` from the discovery doc +
-   the HTTP 402 challenge (`how_to_pay`, price, scope), never the site's
-   own pricing pages. Prioritize high-value
-   endpoints; batch where possible.
-3. **Budget:** follow the operator's budget cap (e.g. max $1.00 per site).
-   Track spend per request; stop and save partial results when exhausted.
-4. **Wallet:** load the existing persistent identity first
-   (`AiFinPayAgent.fromEnvironment()` / MCP identity priority using
-   `@aifinpay/agent`). Generate a wallet only if none is configured, then
-   check limit and balance via `agent_quota` / `agent_history`.
-5. **Fund:** if balance is insufficient, report the public address and amount
-   needed and ask the operator to deposit. Never fund an ephemeral wallet.
-6. **Limit:** max **1000 USD equivalent per account per transaction**.
-   Above that, stop and require KYC — do not split across accounts to evade it.
+Which wallet the server loads, `init` and keystore encryption are in
+`references/wallet.md`; backups, moving a wallet and recovery are the
+`aifinpay-wallet` skill. Never fund an ephemeral wallet, and never create a
+replacement wallet to fund it.
 
 ## Transaction display (never leak secrets)
 
@@ -639,154 +472,22 @@ When asked to pay for a paid API or crawl a paywalled site:
   hash). Quote or invoice creation is not a completed payment — never
   report it as one.
 
-## Code examples (Node + Python)
+## Reference files
 
-Payer-side code lives in the SDK repo (not in this package) — point the
-agent at these instead of inventing snippets:
+The sections above are enough for a first payment on Polygon. Details live
+next to this guide in `references/`; read one only when the case comes up. An
+agent that got this guide from the MCP server fetches one by name from
+`https://raw.githubusercontent.com/AiFinPay/skill/main/agent/skills/aifinpay/references/<file>`
+(published with the next release of this package).
 
-- `QUICKSTART.md` (Path 1 = Python, Path 2 = Node, Path 4 = frameworks):
-  `https://github.com/AiFinPay/sdk/blob/main/QUICKSTART.md`
-- Node SDK surface: `node/README.md`; receipt shape:
-  `node/PAYMENT_RECEIPTS.md`
-- Python SDK surface: `python/README.md` (`Agent.pay`,
-  `PayOptions(max_amount_usd=…)`)
-- Runnable: `examples/new-wallet/new-wallet.mjs`,
-  `examples/echo-x402-server/test-client.js`,
-  `examples/exa-x402-bridge/test-client.js` (Node);
-  `examples/langchain/agent.py`, `examples/openai-agent/agent.py`,
-  `examples/crewai/crew.py`, `examples/autogpt/loop.py` (Python).
-  Browse: `https://github.com/AiFinPay/sdk/tree/main/examples`
-
-## Ready snippets (wallet, budget, paid call)
-
-Runnable code lives in `examples/agent-snippets/` — read the files, never
-retype from memory:
-
-- `wallet-budget-paid.ts` (TypeScript): `fromEnvironment()` / `fromSeed`,
-  `setBudget({ per_call_usd, daily_usd })`, discovery + `fetchPaid`
-- `wallet-budget-paid.mjs` (JavaScript, ESM): same flow, no types
-- `wallet-budget-call.py` (Python): `from_seed(os.environ["SEED_HASH"])`,
-  `call(provider, body, cost=…)` cap; this legacy snippet fails closed on paid
-  402s. For a paid purchase use the current SDK `fetch_paid` guide or Node
-  `fetchPaid`, with explicit origin, amount and gas limits.
-
-Browse: `https://github.com/AiFinPay/sdk/tree/main/examples/agent-snippets`
-
-Never log or print seeds, secrets, or keystore JSON — public addresses only.
-
-## Knowing what a payment buys
-
-Before settling, `describeQuote(quote)` turns the raw amount into the terms —
-so an agent (or a human watching it) sees what the money buys, not just a
-number:
-
-```
-Pay 0.211075111078277 POL ($0.02) for 40 requests to /api/agent/genres
-(incl. <fee>% fee), valid until 2026-09-04T13:00:00Z.
-```
-
-It states the on-chain figure and the USD, the fee as a rate, and the scope in
-words. After a settlement error, retain the original quote, transaction
-reference and idempotency context and use the recovery path before another
-attempt. A new quote or a new `fetchPaid` call may charge again.
-
-## Live partner bridges
-
-Amounts from the ledger are integer strings in token base units. Do not turn
-uint256 amounts into JavaScript numbers. Use next_offset for the next page.
-Receipt history is retained metadata, not a full blockchain explorer. External
-merchants may meter quotas locally; AiFinPay's remaining count can lag.
-
-Node SDK: getAgentHistory({address, passport, source, network, limit, offset,
-baseUrl}) uses the same route flow. Retrieve a paid bearer receipt separately
-with the signed recovery API; never put it in a public history report.
-
-## Solana source integration and activation status
-
-The target cohort adds native SOL and accepted classic SPL transaction, receipt
-and recovery adapters using the existing v1.4 program/IDL. In
-`@aifinpay/deployments` 2.1.0 the mainnet and devnet records are enabled; the
-backend's `/api/payment-capabilities` still decides whether a Solana payment is
-served. Installing this cohort does not override that gate. Do not send a direct transaction to
-work around a refused quote or unavailable payment capability. Mainnet also
-requires governance acceptance; actual funded end-to-end acceptance remains
-separate from source tests.
-
-After a deployment is accepted and served, the owner explicitly selects Solana
-and its network. The environment independently binds mainnet to live/prod and
-devnet to dev; a quote cannot select the network. Example owner configuration
-for that future accepted mainnet route (limits are examples, not permission):
-
-```json
-{
-  "AIFINPAY_PAY_CHAIN": "solana",
-  "AIFINPAY_SOLANA_NETWORK": "mainnet",
-  "AIFINPAY_MODE": "live",
-  "AIFINPAY_PAY_ASSET": "SOL",
-  "AIFINPAY_MAX_FEE_LAMPORTS": "10000000"
-}
-```
-
-Keep the existing enabled-payments, origin, per-payment and daily USD limits.
-Use the existing local Solana identity, not an EVM address. Configure an
-owner-trusted Solana RPC with `AIFINPAY_RPC_URL`. The fee limit is an integer
-number of lamports (1 SOL = 1,000,000,000 lamports) and covers transaction fees
-and required nonce/token account rent; it is not a POL/ETH gas cap. Keep enough
-SOL for these costs even when paying in an accepted SPL asset. The SDK refuses
-missing fee/rent estimates and unsupported mints or decimals. Token2022 is not
-supported by this program. Devnet assets require separate accepted mint pins.
-
-Node selects the family with `solanaV14: { environment, network, asset,
-maxFeeLamports, onPrepared }`, preserving the existing EVM `v14` options. Do not
-provide both family options. Python uses `chain="solana"`, `environment`,
-`solana_network` and `max_fee_lamports` alongside its existing allowed origins,
-journal and USD caps. Maintain a private persistent journal and the SDK's
-required prepared-transaction callback; do not remove persistence to make a
-payment proceed.
-
-Before requesting a Solana quote, the SDK durably retains the exact owner-signed
-authorization and request identity. After a timeout or restart, resume that same
-admission; do not generate a fresh nonce while its outcome is unknown. An expired
-authorization can reconcile an existing admission but cannot authorize a new
-one. Keep issued-quote evidence separate from a prepared transaction: quote
-expiry alone does not prove a refund of a backend reservation.
-
-The signed Solana transaction and its base58 signature are saved before
-broadcast. A timeout, expired blockhash or missing RPC result does not permit
-a second payment: retain the unresolved reservation and recover the same
-transaction/receipt. Case-sensitive payer/mint/program/network identity must
-match throughout quote, journal, receipt and history. An on-chain nonce marker
-or event log alone does not prove a valid paid request.
-
-## Dev paid-content inspection
-
-Configure AIFINPAY_MODE=dev and a separate AIFINPAY_BASE_URL. The backend must
-have AIFP_DEV_MODE=true and AIFP_DEV_MERCHANT_ID pointing to an existing test
-merchant. GET /v1/dev/paid/data then uses the real receipt gate. Live merchants
-are rejected; a missing config cannot enable free access.
-
-`dev.ratersapp.com` is only a hostname; it does not prove testnet or dev
-settlement. Validate the 402 challenge and quote's `network_mode`, chain and
-deployed contract before any approved executor could settle.
-
-Call dev_payment_quote({contract_version:"1.4", units:1000}). The tool still
-accepts "1.2" for the deprecated splitter; do not use it. It reads
-the 402 and requests a batch quote. The quote must name only Amoy, test mode,
-the same merchant/resource and the requested deployed contract version.
-Changing a requested version does not redeploy a contract or relabel its ABI;
-a mismatch stops the flow. The operator must configure the corresponding
-verified SPLITTER_ADDRESS_AMOY deployment first. Minimum-unit or cap errors are
-terminal for that request: do not lower units below the server minimum, edit
-quotes, or construct a manual nonce, receipt or transaction workaround.
-
-This dev quote tool never broadcasts. The new low-level SDK executor supports
-native Amoy v1.4; this MCP exposes no Amoy paid receipt executor.
-A full paid testnet receipt flow is not claimed. A prepaid batch means one settlement funding
-multiple API calls, not an arbitrary batch of on-chain transfers.
-
-After any actual settlement, retain its quote and transaction reference.
-Retry receipt issuance on temporary errors without paying again. Inspect
-agent_history(source:"receipts") and agent_quota to report the result.
+| Read | When |
+|---|---|
+| `references/networks.md` | the owner selects a network other than Polygon, or Solana |
+| `references/recovery.md` | a payment is pending, a journal or lock is involved, or a receipt did not arrive |
+| `references/wallet.md` | which wallet the server loaded, `init` details, encrypting the keystore |
+| `references/history.md` | history and receipt routes, fee economics, ledger amounts |
+| `references/sdk.md` | paying from Node or Python code, crawlers, code examples |
+| `references/dev-mode.md` | `AIFINPAY_MODE=dev` and `dev_payment_quote` |
 
 ## Before you answer
 

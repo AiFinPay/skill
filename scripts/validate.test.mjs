@@ -64,6 +64,9 @@ for (const [name, path, before, after, diagnostic] of [
   ["versioned tool inventory", payer, "The MCP exposes", "MCP 2.15 exposes", /names a tool inventory tied to a version/],
   ["missing latest section", payer, "## Always the latest release", "## Versions", /requires the section/],
   ["missing hard rules", payer, "## Hard rules", "## Rules", /requires the section "Hard rules"/],
+  ["reference never named", payer, "| `references/dev-mode.md` |", "| `dev-mode` |", /references\/dev-mode.md is never named/],
+  ["named reference missing", payer, "`references/history.md`", "`references/histories.md`", /names references\/histories.md, which does not exist/],
+  ["pinned command in a reference", "agent/skills/aifinpay/references/wallet.md", "npx -y @aifinpay/mcp@latest init", "npx -y @aifinpay/mcp init", /aifinpay\/references\/wallet.md: npx @aifinpay\/mcp must run @latest/],
   ["changelog version drift", "CHANGELOG.md", `## ${version}`, "## 0.0.0", /changelog must label the package version/],
 ]) {
   test(`reject ${name}`, () => {

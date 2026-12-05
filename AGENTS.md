@@ -14,10 +14,11 @@ Published skill package, one directory per skill under `agent/skills/`:
 
 ## Scope
 - This package only. Do not touch `mcp/`, `gate/`, `wallet/`, `node/`, `python/`.
-- Skill markdown is authored once in this repository's `agent/skills/`, shipped by this npm package, then copied by the SDK MCP build into `mcp/skills/SKILL.md` (payer only; keep the payer guide self-sufficient for a first payment). Coordinate the two repository PRs; the SDK's old `skill/` is only a moved-repo shim.
+- Skill markdown is authored once in this repository's `agent/skills/`, shipped by this npm package, then copied by the SDK MCP build into `mcp/skills/SKILL.md` (payer `SKILL.md` only — its `references/` are not copied, so keep the payer guide self-sufficient for a first payment on Polygon and give the raw GitHub URL base for them once). Coordinate the two repository PRs; the SDK's old `skill/` is only a moved-repo shim.
 
 ## Commands
-- `npm test` — validates frontmatter (`name` format, `description` ≤ 1024 chars, `version`), the "Hard rules" sections, `@latest` commands, manifest versions and that `plugin.json` lists every skill
+- `npm test` — validates frontmatter (`name` format, `description` ≤ 1024 chars, `version`), the "Hard rules" sections, `@latest` commands, manifest versions, that `plugin.json` lists every skill, and that every `references/*.md` exists, is named in its `SKILL.md` and follows the same `@latest` rules
+- `npm run check:facts` — checks the guides against an SDK checkout (`../sdk`, or `--sdk <path>` / `AIFINPAY_SDK_DIR`): MCP tool names, `AIFINPAY_*` variables, the $5 / $20 ceiling and gas default, wallet and MCP CLI commands and flags, `AIFP-*` headers, inline SDK calls and SDK paths. Run it before publishing and after SDK changes
 - `npm run eval -- --models … --only wallet-` — cross-model eval of one skill (`evals/README.md`)
 - `npm pack --dry-run` — verify tarball contents before publish
 

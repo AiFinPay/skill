@@ -1,3 +1,19 @@
+## 2.17.1 — payer guide split into references, facts checked against the SDK
+
+- `aifinpay`: `SKILL.md` keeps what a first payment on Polygon needs (46 KB →
+  30 KB). Other networks and Solana, pending-payment recovery, wallet sources
+  and encryption, history routes and economics, SDK code and dev mode moved to
+  `references/*.md`, read on demand; the guide lists them in "Reference files"
+  with their GitHub URL, since the MCP server serves `SKILL.md` alone. New
+  short sections: "When something fails after signing" (never pay again,
+  recover the receipt) and "Wallet"; the 1000 USD KYC limit stays in the guide.
+- `npm run check:facts`: checks every guide against an SDK checkout — MCP tool
+  names, `AIFINPAY_*` variables, the $5 / $20 ceiling and 0.3 POL gas default,
+  wallet and MCP CLI commands and flags, `AIFP-*` headers, inline SDK calls and
+  SDK file paths. Unit-tested in `npm test` without the SDK.
+- `npm test`: each `references/*.md` must exist, be named in its `SKILL.md` and
+  follow the `@latest` rules.
+
 ## 2.17.0 — payer guide readable by small models
 
 - `aifinpay`: a "When … do … say" table after Hard rules — the common cases

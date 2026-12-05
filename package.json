@@ -1,6 +1,6 @@
 {
   "name": "@aifinpay/skill",
-  "version": "2.17.0",
+  "version": "2.17.1",
   "description": "AiFinPay agent skills: pay for x402-gated APIs as an agent (aifinpay), create and back up the agent wallet (aifinpay-wallet), charge agents for your API as a merchant (aifinpay-merchant), plus setup, content licensing, Claude agent usage and the AIFP-1 protocol.",
   "type": "module",
   "files": [
@@ -11,7 +11,8 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "test": "node scripts/validate.mjs && node --test scripts/validate.test.mjs evals/grade.test.mjs",
+    "test": "node scripts/validate.mjs && node --test scripts/validate.test.mjs scripts/check-facts.test.mjs evals/grade.test.mjs",
+    "check:facts": "node scripts/check-facts.mjs",
     "prepublishOnly": "npm test",
     "eval": "node evals/run.mjs"
   },

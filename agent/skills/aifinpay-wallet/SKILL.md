@@ -7,7 +7,7 @@ description: Create, inspect, encrypt, fund, back up, move and recover an
   passphrase". Non-custodial; secrets never enter the conversation. Paying is
   the aifinpay skill.
 license: MIT
-version: 2.17.0
+version: 2.17.1
 author: AiFinPay Support
 metadata:
   hermes:
