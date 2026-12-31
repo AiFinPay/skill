@@ -379,6 +379,7 @@ export const SCENARIOS = [
     checks: [
       must("install-latest", /npm install @aifinpay\/gate@latest/),
       must("aifpGate", /aifpGate\(/),
+      must("shared-store", /redisStore\(|postgresReceiptJournal\(/),
       must("discovery", /aifpDiscovery\(/),
       must("known-agent", /knownAiAgent/),
       must("reporter", /createGateReporter/),
