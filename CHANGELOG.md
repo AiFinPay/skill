@@ -1,3 +1,10 @@
+## 2.17.2 — the merchant example passes a store
+
+- `aifinpay-merchant`: the Express example passes `store: redisStore(...)`, and
+  the guide says why. Without a shared store the Node gate asks an agent to pay
+  and then answers `503` to the paid request, even with one process.
+- Eval `merchant-express` requires a shared store in the answer.
+
 ## 2.17.1 — payer guide split into references, facts checked against the SDK
 
 - `aifinpay`: `SKILL.md` keeps what a first payment on Polygon needs (46 KB →

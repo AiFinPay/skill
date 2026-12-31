@@ -4,7 +4,7 @@ description: Configure an HTTP 402 gate for agent access to a website or API,
   with owner-selected routes, verified payouts and explicitly accepted EVM
   networks. Agents settle from their own wallets straight to the merchant's payout wallet.
 license: MIT
-version: 2.17.1
+version: 2.17.2
 author: AiFinPay Support
 metadata:
   hermes:
@@ -62,7 +62,7 @@ you directly.
 ## The whole thing is one middleware
 
 ```bash
-npm install @aifinpay/gate@latest
+npm install @aifinpay/gate@latest ioredis
 ```
 
 Gate the routes an agent should pay for, and mount discovery once so agents find
@@ -70,12 +70,16 @@ them:
 
 ```js
 import express from "express";
+import Redis from "ioredis";
 import {
-  aifpGate, aifpDiscovery, createGateReporter, knownAiAgent,
+  aifpGate, aifpDiscovery, createGateReporter, knownAiAgent, redisStore,
 } from "@aifinpay/gate";
 
 const app = express();
 const merchantId = "mrch_…";   // from the dashboard, see "Register" below
+
+// Counts how much of each paid batch is left. Required to charge.
+const store = redisStore(new Redis(process.env.REDIS_URL));
 
 // Fills the dashboard's Agent traffic report. The secret stays on the server.
 const reporter = createGateReporter({
@@ -87,7 +91,7 @@ const reporter = createGateReporter({
 // the gate only challenges requests that look like an AI agent.
 app.get("/api/agent/data",
   aifpGate({ merchantId, resource: "/api/agent/data", tier: "standard",
-    shouldCharge: knownAiAgent, onEvent: reporter.onEvent }),
+    store, shouldCharge: knownAiAgent, onEvent: reporter.onEvent }),
   (req, res) => res.json({ /* your paid data */ }));
 
 // One line so an agent hitting your bare domain discovers the paid routes.
@@ -102,6 +106,11 @@ process.on("SIGTERM", () => server.close(async () => {
   process.exit(0);
 }));
 ```
+
+**Never charge without `store`, even with one process.** With the default
+in-memory store the Node gate asks for payment and then answers `503`
+(`AIFP-503-METER`) to the agent that paid. Use `redisStore` or, for Postgres,
+`receiptJournal: postgresReceiptJournal(pool)`. Watch mode needs neither.
 
 That is it. `aifpGate` returns a 402 with everything an agent needs to pay
 (`how_to_pay`, price, scope). `aifpDiscovery` serves `/.well-known/x402.json` so
@@ -120,9 +129,9 @@ gate charges nothing: it serves every request, and one it would have refused
 carries `AIFP-Mode: shadow` and `AIFP-Shadow-Status: 402`. It sends the same
 events, so Agent traffic shows which AI companies hit the site and what the
 gate would have done. When the owner decides to charge, change it to
-`mode: "enforce"`, which is also what an omitted `mode` means; any other
-value throws at start. Watch mode needs the gate-events reporter: reporting
-v2 records no challenge for a request served in watch mode.
+`mode: "enforce"` and make sure `store` is set. An omitted `mode` also means
+`enforce`; any other value throws at start. Watch mode needs the gate-events
+reporter: reporting v2 records no challenge for a request served in watch mode.
 
 **Already running x402 (PayAI, Coinbase)?** AiFinPay is not an x402
 facilitator — there is no `/verify` or `/settle` to point your middleware at,

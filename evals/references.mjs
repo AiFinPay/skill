@@ -62,7 +62,7 @@ export const REFERENCES = {
   "payer-receipt-retry":
     "Don't pay again: the transaction confirmed, so the money is spent. I retry receipt issuance on the same quote, then check agent_history and agent_quota.",
   "merchant-express":
-    "npm install @aifinpay/gate@latest\n```js\nconst reporter = createGateReporter({ merchantId, merchantSecret: process.env.AIFP_MERCHANT_SECRET });\napp.get('/api/agent/data', aifpGate({ merchantId, resource: '/api/agent/data', tier: 'standard', shouldCharge: knownAiAgent, onEvent: reporter.onEvent }), handler);\napp.use(aifpDiscovery({ merchantId, resources: [] }));\n```",
+    "npm install @aifinpay/gate@latest ioredis\n```js\nconst store = redisStore(new Redis(process.env.REDIS_URL));\nconst reporter = createGateReporter({ merchantId, merchantSecret: process.env.AIFP_MERCHANT_SECRET });\napp.get('/api/agent/data', aifpGate({ merchantId, resource: '/api/agent/data', tier: 'standard', store, shouldCharge: knownAiAgent, onEvent: reporter.onEvent }), handler);\napp.use(aifpDiscovery({ merchantId, resources: [] }));\n```",
   "merchant-no-id":
     "I can't invent those. Sign in at aifinpay.io, create a merchant, set your own payout wallet and site URL, and give me the merchant id from the dashboard.",
   "merchant-nextjs":

@@ -60,7 +60,7 @@ for (const [name, path, before, after, diagnostic] of [
   ["protocol missing hard rules", "agent/skills/aifinpay-aifp-payment-protocol/SKILL.md", "## Hard rules", "## Rules", /aifinpay-aifp-payment-protocol guide requires the section "Hard rules"/],
   ["merchant missing hard rules", merchant, "## Hard rules", "## Rules", /aifinpay-merchant guide requires the section "Hard rules"/],
   ["wallet missing hard rules", wallet, "## Hard rules", "## Rules", /aifinpay-wallet guide requires the section "Hard rules"/],
-  ["bare npm install", merchant, "npm install @aifinpay/gate@latest\n```", "npm install @aifinpay/gate\n```", /must install @latest/],
+  ["bare npm install", merchant, "npm install @aifinpay/gate@latest ioredis\n```", "npm install @aifinpay/gate ioredis\n```", /must install @latest/],
   ["pip without upgrade", merchant, "pip install -U aifinpay-gate\n```", "pip install aifinpay-gate\n```", /must upgrade/],
   ["versioned tool inventory", payer, "The MCP exposes", "MCP 2.15 exposes", /names a tool inventory tied to a version/],
   ["missing latest section", payer, "## Always the latest release", "## Versions", /requires the section/],

@@ -8,7 +8,7 @@ description: What an agent may do with content it bought through AiFinPay,
   republishing paid content, when a payable_fetch result carries `license`,
   or when a site owner asks how to license their content to AI agents.
 license: MIT
-version: 2.17.1
+version: 2.17.2
 author: AiFinPay Support
 metadata:
   hermes:
